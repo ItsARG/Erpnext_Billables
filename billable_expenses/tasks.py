@@ -120,7 +120,7 @@ def _generate_for_template(name, today_d):
 					"item": tpl.item,
 					"description": description,
 					"qty": 1,
-					"rate": flt(tpl.recurring_amount) or flt(tpl.rate),
+					"rate": flt(tpl.rate),
 					"charge_date": gen_date,
 					"company": tpl.company,
 					"cost_center": tpl.cost_center,

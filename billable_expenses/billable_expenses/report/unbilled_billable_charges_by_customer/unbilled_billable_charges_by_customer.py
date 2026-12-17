@@ -29,6 +29,7 @@ def execute(filters=None):
 			"rate",
 			"amount",
 			"charge_date",
+			"is_recurring",
 		],
 		order_by="customer asc, charge_date asc",
 		limit_page_length=0,
@@ -44,6 +45,7 @@ def execute(filters=None):
 		{"label": _("Rate"), "fieldname": "rate", "fieldtype": "Currency", "width": 110},
 		{"label": _("Amount"), "fieldname": "amount", "fieldtype": "Currency", "width": 120},
 		{"label": _("Charge Date"), "fieldname": "charge_date", "fieldtype": "Date", "width": 110},
+		{"label": _("Recurring"), "fieldname": "is_recurring", "fieldtype": "Check", "width": 90},
 	]
 
 	return columns, rows

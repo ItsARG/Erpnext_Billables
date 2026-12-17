@@ -29,8 +29,6 @@ class BillableCharge(Document):
 			return
 		if not self.recurring_next_date:
 			self.recurring_next_date = self.recurring_start_date
-		if not self.recurring_amount:
-			self.recurring_amount = self.rate
 		if (
 			self.recurring_end_date
 			and self.recurring_start_date

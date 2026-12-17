@@ -29,7 +29,6 @@
   "recurring_section",
   "is_recurring",
   "recurring_frequency",
-  "recurring_amount",
   "recurring_mode",
   "recurring_col",
   "recurring_start_date",
@@ -199,13 +198,6 @@
    "label": "Frequency",
    "mandatory_depends_on": "is_recurring",
    "options": "Monthly\nQuarterly\nAnnual"
-  },
-  {
-   "depends_on": "is_recurring",
-   "description": "The amount charged each period (stays the same for this client and service).",
-   "fieldname": "recurring_amount",
-   "fieldtype": "Currency",
-   "label": "Recurring Amount"
   },
   {
    "default": "Ask for approval",
