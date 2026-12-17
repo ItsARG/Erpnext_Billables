@@ -35,6 +35,10 @@ class BillableCharge(Document):
 			and self.recurring_end_date < self.recurring_start_date
 		):
 			frappe.throw(_("Recurring End Date cannot be before the Start Date."))
+		# Never leave an approval-mode schedule with no approver: default to the
+		# person creating it, so generated charges are always assigned to someone.
+		if self.recurring_mode == "Ask for approval" and not self.get("recurring_approvers"):
+			self.append("recurring_approvers", {"user": self.owner or frappe.session.user})
 
 	def on_update(self):
 		# keep the template assigned to its approvers so they see it

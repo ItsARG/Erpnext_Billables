@@ -189,6 +189,8 @@
    "description": "Turn on to generate this charge automatically every period. When on, this charge is both the first occurrence and the recurring template.",
    "fieldname": "is_recurring",
    "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Make this a recurring charge"
   },
   {
