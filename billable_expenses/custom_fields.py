@@ -47,15 +47,6 @@ CUSTOM_FIELDS = {
 			"module": MODULE,
 		},
 	],
-	# --- the "billable items for this customer" panel container ---
-	"Sales Invoice": [
-		{
-			"fieldname": "custom_billable_charges_html",
-			"label": "Billable Items for this Customer",
-			"fieldtype": "HTML",
-			"insert_after": "customer",
-			"print_hide": 1,
-			"module": MODULE,
-		},
-	],
 }
+# Note: the "billable items" panel is drawn as a right-docked floating panel by
+# public/js/sales_invoice.js — it needs no field on the form.

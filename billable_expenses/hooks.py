@@ -25,6 +25,11 @@ before_uninstall = "billable_expenses.install.before_uninstall"
 # ---------------------------------------------------------------------------
 doctype_js = {"Sales Invoice": "public/js/sales_invoice.js"}
 
+# Show linked Billable Charges in the Sales Invoice "Connections" tab.
+override_doctype_dashboards = {
+    "Sales Invoice": "billable_expenses.overrides.sales_invoice_dashboard.get_dashboard_data",
+}
+
 # ---------------------------------------------------------------------------
 # Document events. Every handler is wrapped in try/except internally so this
 # app can NEVER block a Sales Invoice or Purchase Invoice from being saved.
