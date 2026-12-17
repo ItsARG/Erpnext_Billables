@@ -16,6 +16,7 @@
   "rate",
   "amount",
   "charge_date",
+  "is_recurring",
   "source_section",
   "source_doctype",
   "source_name",
@@ -27,7 +28,6 @@
   "company",
   "cost_center",
   "recurring_section",
-  "is_recurring",
   "recurring_frequency",
   "recurring_mode",
   "recurring_col",
@@ -179,10 +179,10 @@
    "options": "Cost Center"
   },
   {
-   "collapsible": 1,
+   "depends_on": "is_recurring",
    "fieldname": "recurring_section",
    "fieldtype": "Section Break",
-   "label": "Recurring"
+   "label": "Recurring Settings"
   },
   {
    "default": "0",
