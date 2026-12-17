@@ -62,6 +62,26 @@ bench build --app billable_expenses
 - **Billing:** open a new Sales Invoice, pick the customer, use the **Billable items** panel to
   Add / Add all, then submit as usual.
 
+## Recurring charges
+
+A Billable Charge can repeat itself. On a charge, turn on **Make this a recurring charge** and set:
+- **Frequency** (Monthly / Quarterly / Annual) and **Recurring Amount**
+- **Start Date** (first generation) and optional **End Date**
+- **Mode**: *Ask for approval* (approvers are notified and must click **Approve** each period) or
+  *Create automatically*
+- **Description Template**, e.g. `{service} for {period}` — `{service}` = item name, `{period}` is
+  filled automatically (previous month / previous financial-year quarter / previous Assessment Year,
+  India FY = Apr–Mar)
+- **Approvers** — the users who are assigned to and can approve each generated charge
+
+A daily scheduler creates the period's charge in arrears. In *Ask for approval* mode it's created
+as **Pending Approval** and assigned to the approvers; opening it shows **Approve** / **Reject**.
+
+**Notifications:** generated pending charges use Frappe's standard assignment, so approvers get an
+in-app notification. To also receive **WhatsApp** or email, add your own standard **Notification**
+rule (Billable Charge, condition `status == "Pending Approval"`). **Email delivery from this app is
+untested — enable at your own risk.**
+
 ## Uninstall (clean)
 
 ```bash

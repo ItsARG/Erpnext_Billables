@@ -25,7 +25,22 @@
   "billed_in_invoice",
   "column_break_status",
   "company",
-  "cost_center"
+  "cost_center",
+  "recurring_section",
+  "is_recurring",
+  "recurring_frequency",
+  "recurring_amount",
+  "recurring_mode",
+  "recurring_col",
+  "recurring_start_date",
+  "recurring_next_date",
+  "recurring_end_date",
+  "recurring_desc_section",
+  "recurring_description_template",
+  "recurring_approvers",
+  "recurring_status_col",
+  "last_generated_on",
+  "last_charge"
  ],
  "fields": [
   {
@@ -138,7 +153,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Unbilled\nBilled\nCancelled",
+   "options": "Unbilled\nPending Approval\nBilled\nCancelled",
    "reqd": 1
   },
   {
@@ -163,6 +178,109 @@
    "fieldtype": "Link",
    "label": "Cost Center",
    "options": "Cost Center"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "recurring_section",
+   "fieldtype": "Section Break",
+   "label": "Recurring"
+  },
+  {
+   "default": "0",
+   "description": "Turn on to generate this charge automatically every period. When on, this charge is both the first occurrence and the recurring template.",
+   "fieldname": "is_recurring",
+   "fieldtype": "Check",
+   "label": "Make this a recurring charge"
+  },
+  {
+   "depends_on": "is_recurring",
+   "fieldname": "recurring_frequency",
+   "fieldtype": "Select",
+   "label": "Frequency",
+   "mandatory_depends_on": "is_recurring",
+   "options": "Monthly\nQuarterly\nAnnual"
+  },
+  {
+   "depends_on": "is_recurring",
+   "description": "The amount charged each period (stays the same for this client and service).",
+   "fieldname": "recurring_amount",
+   "fieldtype": "Currency",
+   "label": "Recurring Amount"
+  },
+  {
+   "default": "Ask for approval",
+   "depends_on": "is_recurring",
+   "description": "Ask for approval: the approvers below get a notification each period and must click Approve before the charge is billable. Create automatically: the charge is created without asking.",
+   "fieldname": "recurring_mode",
+   "fieldtype": "Select",
+   "label": "Mode",
+   "options": "Ask for approval\nCreate automatically"
+  },
+  {
+   "fieldname": "recurring_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "is_recurring",
+   "description": "The first date a charge is generated.",
+   "fieldname": "recurring_start_date",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "mandatory_depends_on": "is_recurring"
+  },
+  {
+   "depends_on": "is_recurring",
+   "fieldname": "recurring_next_date",
+   "fieldtype": "Date",
+   "label": "Next Generation Date",
+   "read_only": 1
+  },
+  {
+   "depends_on": "is_recurring",
+   "description": "Optional. Stop generating after this date.",
+   "fieldname": "recurring_end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "depends_on": "is_recurring",
+   "fieldname": "recurring_desc_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "{service} for {period}",
+   "depends_on": "is_recurring",
+   "description": "Use {service} for the item name and {period} for the auto-filled period, e.g. 'GST services for March 2026'.",
+   "fieldname": "recurring_description_template",
+   "fieldtype": "Small Text",
+   "label": "Description Template"
+  },
+  {
+   "depends_on": "is_recurring",
+   "description": "Anyone listed here is assigned to each generated charge, gets notified, and can approve it.",
+   "fieldname": "recurring_approvers",
+   "fieldtype": "Table MultiSelect",
+   "label": "Approvers",
+   "options": "Billable Approver"
+  },
+  {
+   "fieldname": "recurring_status_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "is_recurring",
+   "fieldname": "last_generated_on",
+   "fieldtype": "Date",
+   "label": "Last Generated On",
+   "read_only": 1
+  },
+  {
+   "depends_on": "is_recurring",
+   "fieldname": "last_charge",
+   "fieldtype": "Link",
+   "label": "Last Generated Charge",
+   "options": "Billable Charge",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,

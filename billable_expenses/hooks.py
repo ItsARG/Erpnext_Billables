@@ -30,6 +30,13 @@ override_doctype_dashboards = {
     "Sales Invoice": "billable_expenses.overrides.sales_invoice_dashboard.get_dashboard_data",
 }
 
+# Daily generation of recurring Billable Charges (see tasks.py).
+scheduler_events = {
+    "daily": [
+        "billable_expenses.tasks.generate_recurring_charges",
+    ],
+}
+
 # ---------------------------------------------------------------------------
 # Document events. Every handler is wrapped in try/except internally so this
 # app can NEVER block a Sales Invoice or Purchase Invoice from being saved.

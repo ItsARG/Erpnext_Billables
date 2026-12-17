@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, today
 
@@ -10,6 +11,7 @@ class BillableCharge(Document):
 	def validate(self):
 		self.set_amount()
 		self.set_defaults()
+		self.validate_recurring()
 
 	def set_amount(self):
 		self.amount = flt(self.qty) * flt(self.rate)
@@ -22,10 +24,74 @@ class BillableCharge(Document):
 				"Global Defaults", "default_company"
 			)
 
-	# --- helpers used by the Sales Invoice closeout hooks -------------------
-	# db_set writes directly (no full re-validate), which is safe to call from
-	# inside another document's on_submit / on_cancel.
+	def validate_recurring(self):
+		if not self.is_recurring:
+			return
+		if not self.recurring_next_date:
+			self.recurring_next_date = self.recurring_start_date
+		if not self.recurring_amount:
+			self.recurring_amount = self.rate
+		if (
+			self.recurring_end_date
+			and self.recurring_start_date
+			and self.recurring_end_date < self.recurring_start_date
+		):
+			frappe.throw(_("Recurring End Date cannot be before the Start Date."))
 
+	def on_update(self):
+		# keep the template assigned to its approvers so they see it
+		if self.is_recurring:
+			self.assign_users(self.get_approver_users())
+
+	def get_approver_users(self):
+		return [r.user for r in (self.recurring_approvers or []) if r.user]
+
+	def assign_users(self, users):
+		if not users:
+			return
+		from frappe.desk.form.assign_to import add
+
+		existing = set(
+			frappe.get_all(
+				"ToDo",
+				filters={
+					"reference_type": self.doctype,
+					"reference_name": self.name,
+					"status": "Open",
+				},
+				pluck="allocated_to",
+			)
+		)
+		to_add = [u for u in users if u not in existing]
+		if not to_add:
+			return
+		try:
+			add(
+				{
+					"assign_to": to_add,
+					"doctype": self.doctype,
+					"name": self.name,
+					"description": _("Recurring billable charge for {0}").format(self.customer),
+				}
+			)
+		except Exception:
+			frappe.log_error(
+				title="Billable Expenses: assign approvers failed",
+				message=frappe.get_traceback(),
+			)
+
+	# --- approve / reject for Pending Approval charges (called from the form) ---
+	@frappe.whitelist()
+	def approve(self):
+		if self.status == "Pending Approval":
+			self.db_set("status", "Unbilled")
+
+	@frappe.whitelist()
+	def reject(self):
+		if self.status == "Pending Approval":
+			self.db_set("status", "Cancelled")
+
+	# --- helpers used by the Sales Invoice closeout hooks ---
 	def mark_billed(self, sales_invoice: str):
 		self.db_set("status", "Billed")
 		self.db_set("billed_in_invoice", sales_invoice)

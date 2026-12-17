@@ -80,3 +80,70 @@ class TestBillableCharge(FrappeTestCase):
 		names = [c.name for c in get_billable_charges(self.customer)]
 		self.assertIn(unbilled.name, names)
 		self.assertNotIn(billed.name, names)
+
+
+class TestRecurringPeriods(FrappeTestCase):
+	def test_period_labels_for_dec_2026(self):
+		import datetime
+
+		from billable_expenses.tasks import ay_label, fy_quarter_label, month_label
+
+		d = datetime.date(2026, 12, 17)
+		self.assertEqual(month_label(d), "November 2026")
+		self.assertEqual(fy_quarter_label(d), "July - September 2026")
+		self.assertEqual(ay_label(d), "AY 2026-27")
+
+	def test_quarter_wrap_to_previous_year(self):
+		import datetime
+
+		from billable_expenses.tasks import fy_quarter_label
+
+		# February is in FY-quarter Jan–Mar; previous quarter is Oct–Dec of the prior year
+		self.assertEqual(fy_quarter_label(datetime.date(2026, 2, 10)), "October - December 2025")
+		# May is in Apr–Jun; previous is Jan–Mar of the same year
+		self.assertEqual(fy_quarter_label(datetime.date(2026, 5, 10)), "January - March 2026")
+
+
+class TestRecurringScheduler(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.customer = _ensure_customer("_Test BE Customer")
+		cls.item = _ensure_item("_Test BE Item")
+
+	def test_scheduler_generates_once(self):
+		from billable_expenses.tasks import generate_recurring_charges
+
+		tpl = frappe.get_doc(
+			{
+				"doctype": "Billable Charge",
+				"customer": self.customer,
+				"charge_type": "Service",
+				"item": self.item,
+				"qty": 1,
+				"rate": 1000,
+				"is_recurring": 1,
+				"recurring_frequency": "Monthly",
+				"recurring_amount": 1000,
+				"recurring_mode": "Ask for approval",
+				"recurring_start_date": frappe.utils.today(),
+				"recurring_description_template": "{service} for {period}",
+			}
+		).insert(ignore_permissions=True)
+
+		generate_recurring_charges()
+		children = frappe.get_all(
+			"Billable Charge",
+			filters={"source_doctype": "Billable Charge", "source_name": tpl.name},
+			fields=["name", "status"],
+		)
+		self.assertEqual(len(children), 1)
+		self.assertEqual(children[0].status, "Pending Approval")
+
+		# idempotent: running again creates no duplicate for the same period
+		generate_recurring_charges()
+		children2 = frappe.get_all(
+			"Billable Charge",
+			filters={"source_doctype": "Billable Charge", "source_name": tpl.name},
+		)
+		self.assertEqual(len(children2), 1)
