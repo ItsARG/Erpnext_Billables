@@ -1,0 +1,25 @@
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "billable_expenses"
+authors = [
+    { name = "Billable Expenses Contributors", email = "noreply@example.com" },
+]
+description = "Mark a cost or service as billable to a customer, then pull it into that customer's later Sales Invoice. A lightweight 'billable expenses' feature for ERPNext."
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = []
+
+[project.urls]
+# Set the real repository URL before the public release.
+Homepage = "https://github.com/OWNER/billable_expenses"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<17.0.0"
+erpnext = ">=15.0.0,<17.0.0"
+
+[tool.flit.module]
+name = "billable_expenses"

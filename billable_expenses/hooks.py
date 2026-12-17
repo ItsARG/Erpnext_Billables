@@ -1,0 +1,41 @@
+app_name = "billable_expenses"
+app_title = "Billable Expenses"
+app_publisher = "Billable Expenses Contributors"
+app_description = (
+    "Mark a cost or service as billable to a customer, then pull it into that "
+    "customer's later Sales Invoice. A lightweight 'billable expenses' feature for ERPNext."
+)
+app_email = "noreply@example.com"
+app_license = "mit"
+
+# This app extends ERPNext (Sales Invoice, Purchase Invoice, Customer, Item).
+required_apps = ["erpnext"]
+
+# ---------------------------------------------------------------------------
+# Custom fields are created programmatically (idempotent) on install and on
+# every migrate, and removed on uninstall. This never edits core DocTypes and
+# is the same approach ERPNext/India Compliance use. See install.py.
+# ---------------------------------------------------------------------------
+after_install = "billable_expenses.install.after_install"
+after_migrate = "billable_expenses.install.after_migrate"
+before_uninstall = "billable_expenses.install.before_uninstall"
+
+# ---------------------------------------------------------------------------
+# Form scripts (the "billable items" cards panel lives here).
+# ---------------------------------------------------------------------------
+doctype_js = {"Sales Invoice": "public/js/sales_invoice.js"}
+
+# ---------------------------------------------------------------------------
+# Document events. Every handler is wrapped in try/except internally so this
+# app can NEVER block a Sales Invoice or Purchase Invoice from being saved.
+# ---------------------------------------------------------------------------
+doc_events = {
+    "Purchase Invoice": {
+        "on_submit": "billable_expenses.events.purchase_invoice.on_submit",
+        "on_cancel": "billable_expenses.events.purchase_invoice.on_cancel",
+    },
+    "Sales Invoice": {
+        "on_submit": "billable_expenses.events.sales_invoice.on_submit",
+        "on_cancel": "billable_expenses.events.sales_invoice.on_cancel",
+    },
+}
