@@ -39,7 +39,7 @@ so nothing gets forgotten.
 
 ```bash
 # on your bench
-bench get-app https://github.com/OWNER/billable_expenses.git
+bench get-app https://github.com/ItsARG/Erpnext_Billables.git --branch main
 bench --site your-site.local install-app billable_expenses
 bench --site your-site.local migrate
 bench build --app billable_expenses
