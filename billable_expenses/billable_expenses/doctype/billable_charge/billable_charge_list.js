@@ -1,36 +1,70 @@
 // Copyright (c) 2026, Billable Expenses Contributors and contributors
 // For license information, please see license.txt
 
+// Same iPhone-style switch as the Billable Charge form (billable_charge.js).
+// Kept identical (same style id) so whichever page loads first injects it.
+function be_inject_switch_css() {
+	if (document.getElementById("be-switch-css")) return;
+	const style = document.createElement("style");
+	style.id = "be-switch-css";
+	style.textContent = `
+	[data-fieldname="is_recurring"] .checkbox .input-area{display:none !important;}
+	.be-switch{display:inline-block;width:42px;height:24px;border-radius:24px;background:#c4c7cc;
+		position:relative;cursor:pointer;vertical-align:middle;margin-right:10px;transition:background .15s;flex:0 0 auto;}
+	.be-switch .be-knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+		background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .15s;}
+	.be-switch.on{background:#22c55e;}
+	.be-switch.on .be-knob{transform:translateX(18px);}
+	[data-fieldname="is_recurring"] .checkbox label{display:flex;align-items:center;}
+	`;
+	document.head.appendChild(style);
+}
+
+// Turn the "Recurring" filter checkbox in the filter bar into the switch.
+function be_setup_filter_switch(listview) {
+	const field = listview.page && listview.page.fields_dict && listview.page.fields_dict.is_recurring;
+	if (!field || !field.$wrapper) return false;
+	const $label = field.$wrapper.find(".checkbox label").first();
+	if (!$label.length) return false;
+
+	let $sw = $label.find(".be-switch");
+	if (!$sw.length) {
+		$sw = $('<span class="be-switch"><span class="be-knob"></span></span>');
+		$sw.on("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			field.set_value(field.get_value() ? 0 : 1);
+		});
+		$label.prepend($sw);
+		// keep the switch in step if the filter is changed or cleared elsewhere
+		field.$input && field.$input.on("change", () => $sw.toggleClass("on", !!field.get_value()));
+	}
+	$sw.toggleClass("on", !!field.get_value());
+	return true;
+}
+
 frappe.listview_settings["Billable Charge"] = {
 	add_fields: ["is_recurring"],
 
 	formatters: {
-		// Show the Recurring column as a green pill (instead of a plain tick).
+		// Recurring column: green "on" switch for recurring rows, blank otherwise.
 		is_recurring(value) {
 			if (!value) return "";
-			return `<span style="display:inline-block;padding:1px 10px;border-radius:999px;
-				background:#22c55e;color:#fff;font-size:11px;font-weight:600;line-height:17px;
-				white-space:nowrap;">Recurring</span>`;
+			return `<span class="be-switch on" style="cursor:default;margin-right:0;"><span class="be-knob"></span></span>`;
 		},
 	},
 
-	onload() {
-		// Render the "Recurring" standard-filter checkbox as a green/grey toggle switch.
-		if (document.getElementById("be-filter-toggle-css")) return;
-		const style = document.createElement("style");
-		style.id = "be-filter-toggle-css";
-		style.textContent = `
-		.standard-filter-section [data-fieldname="is_recurring"] input[type="checkbox"]{
-			-webkit-appearance:none;appearance:none;width:40px;height:22px;border-radius:22px;
-			background:#c4c7cc;position:relative;cursor:pointer;transition:background .15s;
-			margin:0 8px 0 0;vertical-align:middle;outline:none;border:none;flex:0 0 auto;}
-		.standard-filter-section [data-fieldname="is_recurring"] input[type="checkbox"]::after{
-			content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
-			background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s;}
-		.standard-filter-section [data-fieldname="is_recurring"] input[type="checkbox"]:checked{background:#22c55e;}
-		.standard-filter-section [data-fieldname="is_recurring"] input[type="checkbox"]:checked::after{transform:translateX(18px);}
-		.standard-filter-section [data-fieldname="is_recurring"] .checkbox label{display:flex;align-items:center;}
-		`;
-		document.head.appendChild(style);
+	onload(listview) {
+		be_inject_switch_css();
+		// standard filters may render a moment after onload
+		let tries = 0;
+		const t = setInterval(() => {
+			if (be_setup_filter_switch(listview) || ++tries > 20) clearInterval(t);
+		}, 150);
+	},
+
+	refresh(listview) {
+		be_inject_switch_css();
+		be_setup_filter_switch(listview);
 	},
 };
