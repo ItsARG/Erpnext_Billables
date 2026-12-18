@@ -9,6 +9,10 @@
   "naming_series",
   "customer",
   "charge_type",
+  "expense_account",
+  "paid_from",
+  "payment_reference",
+  "expense_entry",
   "item",
   "description",
   "column_break_main",
@@ -68,6 +72,39 @@
    "label": "Charge Type",
    "options": "Service\nExpense Recovery",
    "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.charge_type==\"Expense Recovery\"",
+   "description": "Ledger the fee is booked to (MCA Fees \u2192 Mca Fees Paid). Filled from the item; change if needed.",
+   "fieldname": "expense_account",
+   "fieldtype": "Link",
+   "label": "Expense Account",
+   "options": "Account",
+   "mandatory_depends_on": "eval:doc.charge_type==\"Expense Recovery\""
+  },
+  {
+   "depends_on": "eval:doc.charge_type==\"Expense Recovery\"",
+   "description": "Account the fee was paid from \u2014 a bank, cash, or a partner's current account (if paid personally). Leave blank if not known yet: the Journal Entry is still prepared and asks for it.",
+   "fieldname": "paid_from",
+   "fieldtype": "Link",
+   "label": "Paid From",
+   "options": "Account"
+  },
+  {
+   "depends_on": "eval:doc.charge_type==\"Expense Recovery\"",
+   "description": "Optional SRN / UTR / challan number \u2014 copied to the Journal Entry's Reference No.",
+   "fieldname": "payment_reference",
+   "fieldtype": "Data",
+   "label": "Payment Reference"
+  },
+  {
+   "depends_on": "eval:doc.expense_entry",
+   "fieldname": "expense_entry",
+   "fieldtype": "Link",
+   "label": "Expense Journal Entry",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "item",
@@ -191,7 +228,8 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Recurring"
+   "label": "Recurring",
+   "depends_on": "eval:doc.charge_type==\"Service\""
   },
   {
    "depends_on": "is_recurring",
@@ -279,7 +317,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-17 00:00:00.000000",
+ "modified": "2026-12-18 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Billable Expenses",
  "name": "Billable Charge",

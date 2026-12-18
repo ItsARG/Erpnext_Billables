@@ -8,7 +8,7 @@ app_description = (
 app_email = "noreply@example.com"
 app_license = "mit"
 
-# This app extends ERPNext (Sales Invoice, Purchase Invoice, Customer, Item).
+# This app extends ERPNext (Sales Invoice, Journal Entry, Customer, Item).
 required_apps = ["erpnext"]
 
 # ---------------------------------------------------------------------------
@@ -25,9 +25,10 @@ before_uninstall = "billable_expenses.install.before_uninstall"
 # ---------------------------------------------------------------------------
 doctype_js = {"Sales Invoice": "public/js/sales_invoice.js"}
 
-# Show linked Billable Charges in the Sales Invoice "Connections" tab.
+# Show linked Billable Charges in the Sales Invoice / Journal Entry "Connections" tabs.
 override_doctype_dashboards = {
     "Sales Invoice": "billable_expenses.overrides.sales_invoice_dashboard.get_dashboard_data",
+    "Journal Entry": "billable_expenses.overrides.journal_entry_dashboard.get_dashboard_data",
 }
 
 # Daily generation of recurring Billable Charges (see tasks.py).
@@ -39,12 +40,12 @@ scheduler_events = {
 
 # ---------------------------------------------------------------------------
 # Document events. Every handler is wrapped in try/except internally so this
-# app can NEVER block a Sales Invoice or Purchase Invoice from being saved.
+# app can NEVER block a Sales Invoice or Journal Entry from being saved.
 # ---------------------------------------------------------------------------
 doc_events = {
-    "Purchase Invoice": {
-        "on_submit": "billable_expenses.events.purchase_invoice.on_submit",
-        "on_cancel": "billable_expenses.events.purchase_invoice.on_cancel",
+    "Journal Entry": {
+        "on_submit": "billable_expenses.events.journal_entry.on_submit",
+        "on_cancel": "billable_expenses.events.journal_entry.on_cancel",
     },
     "Sales Invoice": {
         "on_submit": "billable_expenses.events.sales_invoice.on_submit",

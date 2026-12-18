@@ -88,6 +88,8 @@ def _generate_for_template(name, today_d):
 	tpl = frappe.get_doc("Billable Charge", name)
 	if not tpl.is_recurring or not tpl.recurring_next_date or not tpl.recurring_frequency:
 		return
+	if tpl.charge_type == "Expense Recovery":
+		return  # Expense Recovery charges are never recurring
 
 	service = frappe.db.get_value("Item", tpl.item, "item_name") or tpl.item
 	guard = 0  # catch up on any missed periods, but never loop away

@@ -38,11 +38,63 @@ function be_render_switch(frm) {
 	$sw.toggleClass("on", !!frm.doc.is_recurring);
 }
 
+// Banner showing where the expense Journal Entry stands.
+function be_expense_banner(frm) {
+	if (frm.doc.charge_type !== "Expense Recovery" || !frm.doc.expense_entry) return;
+	const je = frm.doc.expense_entry;
+	frappe.db.get_value("Journal Entry", je, "docstatus").then((r) => {
+		const ds = r && r.message ? r.message.docstatus : null;
+		const link = `<a href="/app/journal-entry/${encodeURIComponent(je)}">${je}</a>`;
+		if (ds === 1) {
+			frm.set_intro(__("Expense booked in Journal Entry {0}.", [link]), "green");
+		} else if (ds === 0 && !frm.doc.paid_from) {
+			frm.set_intro(__("Draft Journal Entry {0} — add how it was paid (Paid From), then Submit.", [link]), "orange");
+		} else if (ds === 0) {
+			frm.set_intro(__("Draft Journal Entry {0} — check it and Submit to book the expense.", [link]), "blue");
+		}
+	});
+	frm.add_custom_button(__("Open Journal Entry"), () =>
+		frappe.set_route("Form", "Journal Entry", je)
+	);
+}
+
+function be_fill_expense_account(frm) {
+	if (frm.doc.charge_type !== "Expense Recovery" || !frm.doc.item || !frm.doc.company) return;
+	if (frm.doc.expense_account) return;
+	frappe.call({
+		method: "billable_expenses.api.default_expense_account",
+		args: { item: frm.doc.item, company: frm.doc.company },
+		callback(r) {
+			if (r && r.message) frm.set_value("expense_account", r.message);
+		},
+	});
+}
+
 frappe.ui.form.on("Billable Charge", {
+	setup(frm) {
+		// Paid From: company's bank/cash accounts + Settings extra list
+		frm.set_query("paid_from", () => ({
+			query: "billable_expenses.api.paid_from_query",
+			filters: { company: frm.doc.company },
+		}));
+		frm.set_query("expense_account", () => ({
+			filters: { company: frm.doc.company, root_type: "Expense", is_group: 0 },
+		}));
+	},
+
+	charge_type(frm) {
+		// Expense Recovery can never be recurring
+		if (frm.doc.charge_type === "Expense Recovery" && frm.doc.is_recurring) {
+			frm.set_value("is_recurring", 0);
+		}
+		be_fill_expense_account(frm);
+	},
+
 	refresh(frm) {
 		be_inject_switch_css();
 		be_render_switch(frm);
 		if (frm.is_new()) return;
+		be_expense_banner(frm);
 
 		// Approve / Reject a pending recurring charge
 		if (frm.doc.status === "Pending Approval") {
@@ -82,6 +134,7 @@ frappe.ui.form.on("Billable Charge", {
 	},
 
 	item(frm) {
+		be_fill_expense_account(frm);
 		if (frm.doc.item && !frm.doc.description) {
 			frappe.db.get_value("Item", frm.doc.item, "description").then((r) => {
 				if (r && r.message && r.message.description) {

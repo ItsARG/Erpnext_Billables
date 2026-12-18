@@ -4,57 +4,27 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "auto_create_on_submit",
-  "default_recovery_item",
-  "sources_section",
-  "watch_purchase_invoice",
-  "watch_journal_entry",
-  "watch_expense_claim"
+  "paid_from_section",
+  "extra_paid_from_accounts"
  ],
  "fields": [
   {
-   "default": "1",
-   "fieldname": "auto_create_on_submit",
-   "fieldtype": "Check",
-   "label": "Auto-create a Billable Charge when a watched source document is submitted"
-  },
-  {
-   "description": "Optional. Used only if a billable source line has no item of its own to reuse on the sales side.",
-   "fieldname": "default_recovery_item",
-   "fieldtype": "Link",
-   "label": "Default Recovery Item",
-   "options": "Item"
-  },
-  {
-   "fieldname": "sources_section",
+   "fieldname": "paid_from_section",
    "fieldtype": "Section Break",
-   "label": "Watched Source Documents"
+   "label": "Expense Recovery"
   },
   {
-   "default": "1",
-   "fieldname": "watch_purchase_invoice",
-   "fieldtype": "Check",
-   "label": "Purchase Invoice"
-  },
-  {
-   "default": "0",
-   "description": "Reserved for a future release.",
-   "fieldname": "watch_journal_entry",
-   "fieldtype": "Check",
-   "label": "Journal Entry"
-  },
-  {
-   "default": "0",
-   "description": "Reserved for a future release.",
-   "fieldname": "watch_expense_claim",
-   "fieldtype": "Check",
-   "label": "Expense Claim"
+   "description": "Accounts shown in a Billable Charge's 'Paid From' box in addition to every Bank and Cash account of the company \u2014 e.g. partners' current accounts.",
+   "fieldname": "extra_paid_from_accounts",
+   "fieldtype": "Table MultiSelect",
+   "label": "Extra Paid From Accounts",
+   "options": "Billable Paid From Account"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-17 00:00:00.000000",
+ "modified": "2026-12-18 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Billable Expenses",
  "name": "Billable Expenses Settings",

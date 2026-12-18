@@ -43,3 +43,27 @@ def get_billable_charges(customer: str, company: str | None = None):
 		c["item_name"] = item_names.get(c.item, c.item)
 
 	return charges
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def paid_from_query(doctype, txt, searchfield, start, page_len, filters):
+	"""Link search for Billable Charge → Paid From: the company's Bank/Cash
+	accounts plus Billable Expenses Settings → Extra Paid From Accounts."""
+	from billable_expenses.expense_entry import allowed_paid_from
+
+	company = (filters or {}).get("company")
+	if not company:
+		return []
+	txt = (txt or "").lower()
+	names = sorted(a for a in allowed_paid_from(company) if txt in a.lower())
+	start, page_len = int(start or 0), int(page_len or 20)
+	return [[n] for n in names[start : start + page_len]]
+
+
+@frappe.whitelist()
+def default_expense_account(item: str, company: str):
+	"""Expense ledger to pre-fill on an Expense Recovery charge."""
+	from billable_expenses.expense_entry import default_expense_account as _default
+
+	return _default(item, company)

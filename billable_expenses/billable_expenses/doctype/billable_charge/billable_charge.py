@@ -6,12 +6,15 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, today
 
+from billable_expenses import expense_entry
+
 
 class BillableCharge(Document):
 	def validate(self):
 		self.set_amount()
 		self.set_defaults()
 		self.validate_recurring()
+		expense_entry.validate_charge(self)
 
 	def set_amount(self):
 		self.amount = flt(self.qty) * flt(self.rate)
@@ -27,6 +30,8 @@ class BillableCharge(Document):
 	def validate_recurring(self):
 		if not self.is_recurring:
 			return
+		if self.charge_type == "Expense Recovery":
+			frappe.throw(_("Expense Recovery charges cannot be recurring. Only Service charges can repeat."))
 		if not self.recurring_next_date:
 			self.recurring_next_date = self.recurring_start_date
 		if (
@@ -44,6 +49,11 @@ class BillableCharge(Document):
 		# keep the template assigned to its approvers so they see it
 		if self.is_recurring:
 			self.assign_users(self.get_approver_users())
+		# Expense Recovery: prepare / update / retire the expense Journal Entry
+		expense_entry.sync(self)
+
+	def on_trash(self):
+		expense_entry.on_trash(self)
 
 	def get_approver_users(self):
 		return [r.user for r in (self.recurring_approvers or []) if r.user]
@@ -97,7 +107,9 @@ class BillableCharge(Document):
 	def mark_billed(self, sales_invoice: str):
 		self.db_set("status", "Billed")
 		self.db_set("billed_in_invoice", sales_invoice)
+		expense_entry.set_recovered_invoice(self, sales_invoice)
 
 	def mark_unbilled(self):
 		self.db_set("status", "Unbilled")
 		self.db_set("billed_in_invoice", None)
+		expense_entry.set_recovered_invoice(self, None)

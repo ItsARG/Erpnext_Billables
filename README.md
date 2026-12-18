@@ -15,9 +15,13 @@ so nothing gets forgotten.
 
 - A **Billable Charge** record = one thing to recover from a customer (a service, or an expense
   paid on their behalf, recovered at cost). It can hold a **PDF receipt** as proof.
-- On a **Purchase Invoice**, tick **"Billable to Customer"** on a line and pick the customer.
-  On submit, a Billable Charge is created automatically (at cost), with the invoice's attachment
-  copied as the receipt.
+- An **Expense Recovery** charge (a fee you paid for the client, e.g. a government filing fee)
+  also prepares its own **draft Journal Entry**: Dr the expense ledger, Cr the account it was paid
+  from (**Paid From** — a bank, cash, or a partner's current account). Leave Paid From blank and the
+  draft is a "half entry" that asks for it; ERPNext won't submit it until the payment line is
+  added. You check the draft and **Submit** it. The receipt PDF is attached to the entry too.
+- The Journal Entry, the charge and the Sales Invoice that recovers it are linked in each
+  document's **Connections** tab.
 - On a **Sales Invoice**, pick the customer → a **"Billable items for this customer"** panel shows
   each pending charge as a card with **Add** / **Add all**. Added lines are normal invoice items,
   so GST/tax is applied from each item's own tax template (nothing hardcoded).
@@ -31,7 +35,7 @@ so nothing gets forgotten.
   fields (created programmatically, idempotently), `doc_events`, a form script, and one
   whitelisted method.
 - All custom fields are `custom_`-prefixed and removed on uninstall — nothing is left behind.
-- Every event handler is wrapped so a bug here can **never** block a Purchase/Sales Invoice.
+- Every event handler is wrapped so a bug here can **never** block a Sales Invoice or Journal Entry.
 - No GL accounts are auto-created (charts differ per company) — you map accounts via each item's
   own income account, exactly as normal ERPNext billing already works.
 
@@ -50,22 +54,26 @@ bench build --app billable_expenses
 1. Create (or reuse) the income account each recovery item should post to — e.g. an
    "Reimbursable Expenses" / "MCA Fees" income ledger — and set it as the **Default Income Account**
    on the relevant Items. (The app does not create accounts for you.)
-2. Open **Billable Expenses Settings** and confirm *Auto-create on submit* and *Purchase Invoice*
-   are on.
+2. For Expense Recovery, give each recovery item an expense ledger (Item → Item Defaults →
+   Default Expense Account), or the app falls back to the item's income account when that is an
+   expense-type ledger. Recovering with the same item then nets the expense to zero.
+3. **Billable Expenses Settings → Extra Paid From Accounts:** add any non-bank accounts that may pay
+   a fee, e.g. partners' current accounts. Every Bank and Cash account is offered automatically.
 
 ## Use
 
 - **Service to bill later:** New → **Billable Charge**, type *Service*, pick the customer, item,
   amount, description.
-- **Expense on a client's behalf:** on the Purchase Invoice line, tick **Billable to Customer** +
-  pick the customer, attach the receipt PDF, submit.
+- **Expense paid on a client's behalf:** New → **Billable Charge**, type *Expense Recovery*, pick
+  the customer and item, the amount, **Paid From**, attach the receipt PDF, Save → open the draft
+  Journal Entry it prepared and **Submit**. (Expense Recovery charges cannot be recurring.)
 - **Billing:** open a new Sales Invoice, pick the customer, use the **Billable items** panel to
   Add / Add all, then submit as usual.
 
 ## Recurring charges
 
-A Billable Charge can repeat itself. On a charge, turn on **Make this a recurring charge** and set:
-- **Frequency** (Monthly / Quarterly / Annual) and **Recurring Amount**
+A **Service** charge can repeat itself. Turn on the **Recurring** switch and set:
+- **Frequency** (Monthly / Quarterly / Annual); each period is charged at the charge's own Rate
 - **Start Date** (first generation) and optional **End Date**
 - **Mode**: *Ask for approval* (approvers are notified and must click **Approve** each period) or
   *Create automatically*
